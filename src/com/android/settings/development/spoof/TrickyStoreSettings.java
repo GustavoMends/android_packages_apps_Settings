@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.android.settings.system.spoof;
+package com.android.settings.development.spoof;
 
 import android.app.settings.SettingsEnums;
 import android.content.ContentResolver;
@@ -32,13 +32,15 @@ import androidx.preference.Preference;
 
 import com.android.settings.R;
 import com.android.settings.dashboard.DashboardFragment;
+import com.android.settings.development.DeveloperOptionAwareMixin;
 import com.android.settings.search.BaseSearchIndexProvider;
+import com.android.settingslib.development.DevelopmentSettingsEnabler;
 import com.android.settingslib.search.SearchIndexable;
 
 import java.nio.charset.StandardCharsets;
 
 @SearchIndexable
-public class TrickyStoreSettings extends DashboardFragment {
+public class TrickyStoreSettings extends DashboardFragment implements DeveloperOptionAwareMixin {
     private static final String TAG = "TrickyStoreSettings";
 
     private final ActivityResultLauncher<String[]> mKeyboxImport =
@@ -48,7 +50,7 @@ public class TrickyStoreSettings extends DashboardFragment {
 
     @Override
     public int getMetricsCategory() {
-        return SettingsEnums.SETTINGS_SYSTEM_CATEGORY;
+        return SettingsEnums.DEVELOPMENT;
     }
 
     @Override
@@ -210,5 +212,10 @@ public class TrickyStoreSettings extends DashboardFragment {
     }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
-            new BaseSearchIndexProvider(R.xml.trickystore_settings);
+            new BaseSearchIndexProvider(R.xml.trickystore_settings) {
+                @Override
+                protected boolean isPageSearchEnabled(android.content.Context context) {
+                    return DevelopmentSettingsEnabler.isDevelopmentSettingsEnabled(context);
+                }
+            };
 }
